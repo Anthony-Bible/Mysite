@@ -167,17 +167,6 @@
                     </a>
                     <hr>
                 </div>
-                <div class="col-sm-4 portfolio-item">
-                    <a href="#portfolioModal2" class="portfolio-link" data-bs-toggle="modal">
-                        <div class="caption">
-                            <div class="caption-content">
-                                <i class="fa fa-search-plus fa-3x"></i>
-</div>
-                        </div>
-                        <img src="img/portfolio/shout.png" class="img-fluid" alt="Messaging System">
-                    </a>
-                    <hr>
-                </div>
                
                
              
@@ -416,45 +405,6 @@
                                 </li>
                                 <li class="list-inline-item">Service:
                                     <strong><a href="//reg.anthony.bible">Web Development</a>
-                                    </strong>
-                                </li>
-                            </ul>
-                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><i class="fa fa-times"></i> Close</button>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-        </div>
-    </div>
-    <div class="portfolio-modal modal" id="portfolioModal2" tabindex="-1" role="dialog" aria-hidden="true">
-        <div class="modal-dialog modal-lg modal-dialog-centered">
-            <div class="modal-content">
-            <div class="close-modal" data-bs-dismiss="modal">
-                <div class="lr">
-                    <div class="rl">
-                    </div>
-                </div>
-            </div>
-            <div class="container">
-                <div class="row">
-                    <div class="col-lg-8 offset-lg-2">
-                        <div class="modal-body">
-                           <a href="messaging/"> <h2>Messaging System</h2></a>
-                            <hr class="star-primary">
-                            <img src="img/portfolio/shout.png" class="img-fluid img-centered" alt="">
-                            <p>In this project I created a messaging system. Currently it lets anyone post. In the future I would like to integrate it with a login/registration system.</p>
-                            <ul class="list-inline item-details">
-                                <li class="list-inline-item">Client:
-                                    <strong><a href="messaging/">Personal Project</a>
-                                    </strong>
-                                </li>
-                                <li class="list-inline-item">Date:
-                                    <strong><a href="messaging/">January 2016</a>
-                                    </strong>
-                                </li>
-                                <li class="list-inline-item">Service:
-                                    <strong><a href="messaging/">Web Development</a>
                                     </strong>
                                 </li>
                             </ul>

@@ -9,7 +9,6 @@ Content-Signal: search=yes, ai-input=yes, ai-train=no
 User-agent: *
 Disallow: /vendor/
 Disallow: /contactform/
-Disallow: /messaging/
 Disallow: /sendgrid-php/
 Disallow: /YOURLS-1.7.6/
 Disallow: /forum/install/
