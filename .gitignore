@@ -1,2 +1,7 @@
 registration/
 .env
+
+# Terraform
+deploy/terraform/.terraform/
+*.tfstate
+*.tfstate.*
