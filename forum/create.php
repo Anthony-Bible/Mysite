@@ -22,6 +22,11 @@ if(isset($_POST['do_create'])){
 	//Required Fields
 	$field_array = array('title', 'body', 'category');
 	
+	// topics.title is varchar(100).
+	if(strlen($data['title']) > 100){
+		redirect('create.php', 'Titles are limited to 100 characters', 'error');
+	}
+
 	if($validate->isRequired($field_array) && $data['category_id'] !== null){
 		//Register User
 		if($topic->create($data)){

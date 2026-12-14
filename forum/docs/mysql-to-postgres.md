@@ -54,10 +54,11 @@ The script ran top to bottom against `mysql:8.0` (loaded with the real schema
 dump plus fixtures covering zero dates, orphans, quotes, backslashes, tabs,
 newlines and AUTO_INCREMENT gaps) and `postgres:18`, with the admin set up
 like Cloud SQL's `postgres` user (CREATEROLE/CREATEDB, **not** superuser, a
-member of `cloudsqlsuperuser`):
+member of `cloudsqlsuperuser`). The database was pre-created as `OWNER cloudsqlsuperuser`,
+which is how a Terraform-created Cloud SQL database is owned:
 
 - `preflight bootstrap schema load verify` passed; then `reset load verify` passed again.
-- Negative control: changing one reply body made `verify` print `MISMATCH replies` and exit non-zero.
+- Negative control: changing one reply body made `verify` print `MISMATCH replies` and exit 1.
 - Re-running `load` on a non-empty target is refused.
 - The forum image, connected as `forum_app`, served index, topics, topic, register,
   login (wrong-case username), create and reply. New rows took ids from AUTO_INCREMENT.
@@ -99,9 +100,12 @@ Credentials, never echoed:
 - `$WORK/my.cnf` (0600): a `[client]` section with `host=127.0.0.1`, `port=3306`,
   and `user` / `password` set to the current `FORUMDBUSER` / `FORUMDBPASS` from
   Secret `test-secret`. The MySQL user only needs SELECT.
-- `PGUSER=postgres` and `PGPASSWORD`: the built-in Cloud SQL `postgres` user. If its
-  password is unknown, run `gcloud sql users set-password postgres --instance=sre-bible --prompt-for-password`.
-  That user is not used by any app.
+- `PGUSER=postgres` and `PGPASSWORD`: the built-in Cloud SQL `postgres` user (it exists on
+  `sre-bible`, checked 2026-12-14 with `gcloud sql users list`). It needs CREATEROLE and
+  membership of `cloudsqlsuperuser`, which Cloud SQL gives it. If the password is unknown,
+  first make sure nothing logs in as `postgres` (password-exchange and sre-bible use their own
+  users; the news-* workloads use IAM users). Then reset it with
+  `gcloud sql users set-password postgres --instance=sre-bible --prompt-for-password`.
 - `FORUM_APP_PASS`: new, from `openssl rand -hex 24`. Store it straight into the Secret (step 4).
 
 ### 3. Bootstrap and schema (safe at any time; no app reads them yet)
