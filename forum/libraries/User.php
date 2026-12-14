@@ -116,9 +116,13 @@ class User{
 	 * User Login
 	 */
 	public function login($username, $password){
+		// lower(): MySQL's latin1_swedish_ci matched usernames case-insensitively;
+		// Postgres compares case-sensitively, so keep the old behaviour explicitly.
 		$this->db->query("SELECT * FROM users
-									WHERE username = :username
-									AND password = :password			
+									WHERE lower(username) = lower(:username)
+									AND password = :password
+									ORDER BY id
+									LIMIT 1
 		");
 		
 		//Bind Values
@@ -127,8 +131,8 @@ class User{
 		
 		$row = $this->db->single();
 
-		//Check Rows
-		if($this->db->rowCount() > 0){
+		//Check Row
+		if($row){
 			$this->setUserData($row);
 			return true;
 		} else {
@@ -161,8 +165,7 @@ class User{
 	 * Get Total # Of Users
 	 */
 	public function getTotalUsers(){
-		$this->db->query('SELECT * FROM users');
-		$rows = $this->db->resultset();
-		return $this->db->rowCount();
+		$this->db->query('SELECT COUNT(*) FROM users');
+		return (int) $this->db->scalar();
 	}
 }

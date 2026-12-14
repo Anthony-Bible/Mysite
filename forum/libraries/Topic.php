@@ -19,7 +19,7 @@ class Topic{
 							ON topics.user_id = users.id
 							INNER JOIN categories
 							ON topics.category_id = categories.id
-							ORDER BY create_date DESC
+							ORDER BY topics.create_date DESC, topics.id DESC
 							");
 		//Assign Result Set
 		$results = $this->db->resultset();
@@ -36,7 +36,8 @@ class Topic{
 						ON topics.category_id = categories.id
 						INNER JOIN users
 						ON topics.user_id=users.id
-						WHERE topics.category_id = :category_id			
+						WHERE topics.category_id = :category_id
+						ORDER BY topics.create_date DESC, topics.id DESC
 		");
 		$this->db->bind(':category_id', $category_id);
 	
@@ -56,6 +57,7 @@ class Topic{
 						INNER JOIN users
 						ON topics.user_id=users.id
 						WHERE topics.user_id = :user_id
+						ORDER BY topics.create_date DESC, topics.id DESC
 		");
 		$this->db->bind(':user_id', $user_id);
 	
@@ -69,18 +71,16 @@ class Topic{
 	 * Get Total # of Topics
 	 */
 	public function getTotalTopics(){
-		$this->db->query('SELECT * FROM topics');
-		$rows = $this->db->resultset();
-		return $this->db->rowCount();
+		$this->db->query('SELECT COUNT(*) FROM topics');
+		return (int) $this->db->scalar();
 	}
 	
 	/*
 	 * Get Total # of Categories
 	*/
 	public function getTotalCategories(){
-		$this->db->query('SELECT * FROM categories');
-		$rows = $this->db->resultset();
-		return $this->db->rowCount();
+		$this->db->query('SELECT COUNT(*) FROM categories');
+		return (int) $this->db->scalar();
 	}
 	
 	/*
@@ -101,9 +101,9 @@ class Topic{
 	 * Get Total # of Replies
 	*/
 	public function getTotalReplies($topic_id){
-		$this->db->query('SELECT * FROM replies WHERE topic_id = '.$topic_id);
-		$rows = $this->db->resultset();
-		return $this->db->rowCount();
+		$this->db->query('SELECT COUNT(*) FROM replies WHERE topic_id = :topic_id');
+		$this->db->bind(':topic_id', (int) $topic_id);
+		return (int) $this->db->scalar();
 	}
 	
 	/*
@@ -131,7 +131,7 @@ class Topic{
 						INNER JOIN users
 						ON replies.user_id = users.id
 						WHERE replies.topic_id = :topic_id 
-						ORDER BY create_date ASC	
+						ORDER BY replies.create_date ASC, replies.id ASC
 		");
 		$this->db->bind(':topic_id', $topic_id);
 	

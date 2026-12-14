@@ -5,6 +5,9 @@ require('core/init.php');
 $topic = new Topic;
 
 if(isset($_POST['do_create'])){
+	if(!isLoggedIn()){
+		redirect('index.php', 'Log in to post a topic', 'error');
+	}
 	//Create Validator Object
 	$validate = new Validator;
 
@@ -12,19 +15,19 @@ if(isset($_POST['do_create'])){
 	$data = array();
 	$data['title'] = $_POST['title'];
 	$data['body'] = $_POST['body'];
-	$data['category_id'] = $_POST['category'];
+	$data['category_id'] = requestId($_POST['category'] ?? null);
 	$data['user_id'] = getUser()['user_id'];
 	$data['last_activity'] = date("Y-m-d H:i:s");
 	
 	//Required Fields
 	$field_array = array('title', 'body', 'category');
 	
-	if($validate->isRequired($field_array)){
+	if($validate->isRequired($field_array) && $data['category_id'] !== null){
 		//Register User
 		if($topic->create($data)){
 			redirect('index.php', 'Your topic has been posted', 'success');
 		} else {
-			redirect('topic.php?id='.$topic_id, 'Something went wrong with your post', 'error');
+			redirect('create.php', 'Something went wrong with your post', 'error');
 		}
 	} else {
 		redirect('create.php', 'Please fill in all required fields', 'error');

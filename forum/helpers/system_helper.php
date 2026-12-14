@@ -73,3 +73,31 @@ function getUser(){
 	$userArray['name'] = $_SESSION['name'];
 	return $userArray;
 }
+/*
+ * Parse a request id (topic, category, user) into a positive int, or null.
+ * Postgres rejects non-numeric text for integer columns, where MySQL just
+ * returned no rows, so ids are validated before they reach a query.
+ */
+function requestId($value){
+	if (is_int($value)) {
+		return $value > 0 ? $value : null;
+	}
+	if (!is_string($value) || !preg_match('/^[1-9][0-9]{0,8}$/', $value)) {
+		return null;
+	}
+	return (int) $value;
+}
+
+/*
+ * Plain 503 page for database failures (unreachable, connection limit hit).
+ */
+function renderUnavailable(){
+	if (!headers_sent()) {
+		http_response_code(503);
+		header('Retry-After: 30');
+	}
+	echo '<!doctype html><meta charset="utf-8"><title>Forum unavailable</title>'
+		. '<style>body{font-family:system-ui;margin:4rem auto;max-width:40rem;padding:0 1rem}</style>'
+		. '<h1>Forum is temporarily unavailable</h1>'
+		. '<p>The database is unreachable right now. Try again later.</p>';
+}

@@ -15,11 +15,20 @@ spec:
       annotations:
         iam.amazonaws.com/role: arn:aws:iam::842805395457:role/Test_ec2ForSDK
         linkerd.io/inject: enabled
+        # 3307: cloud-sql-proxy's own TLS connection to Cloud SQL (sre-bible).
+        # The forum reaches the proxy on loopback 127.0.0.1:5432.
+        config.linkerd.io/skip-outbound-ports: "3307"
+        # Start linkerd-proxy before cloud-sql-proxy so the proxy's Admin API and
+        # metadata-server calls aren't caught by iptables with no proxy listening.
+        config.alpha.linkerd.io/proxy-enable-native-sidecar: "true"
       labels:
         app: mainsite
         name: mysite
         version: "%{VERSION}"
     spec:
+      # Workload Identity -> GSA mysite-sql (roles/cloudsql.client), see
+      # deploy/terraform. Also carries the GHCR pull secret.
+      serviceAccountName: mysite
       affinity:
         podAntiAffinity:
           preferredDuringSchedulingIgnoredDuringExecution:
@@ -58,6 +67,34 @@ spec:
         volumeMounts:
         - name: env
           mountPath: /shared
+      # Cloud SQL Auth Proxy as a native sidecar for the forum's Postgres
+      # database (instance sre-bible). Same pattern as password-exchange.
+      - name: cloud-sql-proxy
+        image: gcr.io/cloud-sql-connectors/cloud-sql-proxy:2.22.0
+        restartPolicy: Always
+        args:
+        - --structured-logs
+        - --port=5432
+        - --health-check
+        - --http-address=0.0.0.0
+        - --http-port=9801
+        - gen-lang-client-0479899208:us-central1:sre-bible
+        startupProbe:
+          httpGet:
+            path: /startup
+            port: 9801
+          periodSeconds: 1
+          failureThreshold: 60
+        resources:
+          requests:
+            cpu: 10m
+            memory: 32Mi
+          limits:
+            cpu: 100m
+            memory: 128Mi
+        securityContext:
+          runAsNonRoot: true
+          allowPrivilegeEscalation: false
       containers:
       - name: mainsite
         image: ghcr.io/anthony-bible/mysite@sha256:%{MAIN_IMAGE_SHA}
@@ -66,6 +103,13 @@ spec:
         envFrom:
         - secretRef:
             name: test-secret
+        # Forum DB (FORUMDBHOST/PORT/NAME/USER/PASS -> Postgres via the sidecar).
+        # Listed last so its keys win over the old MySQL values in test-secret.
+        # optional: a missing Secret must not take the whole site down; the
+        # forum then shows its 503 page until the Secret exists.
+        - secretRef:
+            name: mysite-forum-db
+            optional: true
         ports:
         - containerPort: 80
           name: http

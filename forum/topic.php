@@ -4,17 +4,20 @@ require('core/init.php');
 //Create Topic Object
 $topic = new Topic;
 
-//Get ID From URL
-if(!isset($_GET['id'])){
+//Get ID From URL (must be a positive integer; Postgres rejects id=abc)
+$topic_id = requestId($_GET['id'] ?? null);
+if($topic_id === null){
 	redirect('index.php');
 }
-$topic_id = $_GET['id'];
 
 //Process Reply
 if(isset($_POST['do_reply'])){
+	if(!isLoggedIn()){
+		redirect('topic.php?id='.$topic_id, 'Log in to reply', 'error');
+	}
 	//Create Data Array
 	$data = array();
-	$data['topic_id'] = $_GET['id'];
+	$data['topic_id'] = $topic_id;
 	$data['body'] = $_POST['body'];
 	$data['user_id'] = getUser()['user_id'];
 
@@ -40,9 +43,13 @@ if(isset($_POST['do_reply'])){
 $template = new Template('templates/topic.php');
 
 //Assign Vars
-$template->topic = $topic->getTopic($topic_id);
+$row = $topic->getTopic($topic_id);
+if(!$row){
+	redirect('index.php', 'That topic does not exist', 'error');
+}
+$template->topic = $row;
 $template->replies = $topic->getReplies($topic_id);
-$template->title = $topic->getTopic($topic_id)->title;
+$template->title = $row->title;
 
 //Display template
 echo $template;
