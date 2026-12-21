@@ -30,7 +30,6 @@ jobs:
             fi
           done < <(find . -type f -name '*.php' \
             -not -path './vendor/*' \
-            -not -path './YOURLS-*/*' \
             -not -path './sendgrid-php/*' \
             -print0)
           exit $fail
