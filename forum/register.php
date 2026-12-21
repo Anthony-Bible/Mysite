@@ -24,6 +24,12 @@ if(isset($_POST['register'])){
 	//Required Fields
 	$field_array = array('name','email','username','password','password2');
 	
+	// Column limits (users.username varchar(10), name/email varchar(100)):
+	// Postgres rejects longer values with an error instead of a friendly message.
+	if(strlen($data['username']) > 10 || strlen($data['name']) > 100 || strlen($data['email']) > 100){
+		redirect('register.php', 'Username is limited to 10 characters, name and email to 100', 'error');
+	}
+
 	if($validate->isRequired($field_array)){
 		if($validate->isValidEmail($data['email'])){
 			if($validate->passwordsMatch($data['password'],$data['password2'])){

@@ -10,3 +10,7 @@ README*
 vendor/
 node_modules/
 homelab.php.orig
+deploy/
+forum/scripts/
+forum/sql/
+forum/docs/

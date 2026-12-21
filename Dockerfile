@@ -1,8 +1,8 @@
 FROM php:8.4-apache
 
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends git unzip libzip-dev awscli rsync \
-    && docker-php-ext-install zip mysqli \
+    && apt-get install -y --no-install-recommends git unzip libzip-dev libpq-dev awscli rsync \
+    && docker-php-ext-install zip pdo_pgsql \
     && a2enmod headers rewrite \
     && rm -rf /var/lib/apt/lists/*
 
